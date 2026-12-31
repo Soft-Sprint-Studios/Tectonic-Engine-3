@@ -1,0 +1,205 @@
+name: Build Tectonic Engine 3
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  QT_VERSION: "6.8.3"
+
+jobs:
+  build-windows:
+    name: Build - Windows x64 (Release)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          lfs: true
+
+      - name: Install Vulkan SDK
+        uses: jakoch/install-vulkan-sdk-action@v1
+        with:
+          vulkan_version: latest
+          cache: true
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: win64_msvc2022_64
+          cache: true
+
+      - name: Configure CMake
+        run: cmake -S . -B build_windows_x64 -G "Visual Studio 18 2026" -A x64 -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR"
+
+      - name: Build
+        run: cmake --build build_windows_x64 --config Release --parallel
+
+      - name: Stage Game Template
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $bin = "build_windows_x64/Release"
+          $dist = "TectonicEngine3-windows-x64"
+          New-Item -ItemType Directory -Force -Path $dist, "$dist/maps" | Out-Null
+          Copy-Item Game_Template/* $dist -Recurse -Force
+          foreach ($exe in "Launcher", "TectonicBuild", "TectonicImport", "TectonicEdit") {
+            Copy-Item "$bin/$exe.exe" $dist
+          }
+          Copy-Item "$bin/Engine.dll", "$bin/bake_lightmap.spv" $dist
+          Copy-Item "$bin/*.dll" $dist -Force
+          Copy-Item libs/SDL3-3.4.4/lib/x64/SDL3.dll, libs/SDL3_ttf-3.2.0/lib/x64/SDL3_ttf.dll $dist -Force
+          Copy-Item libs/oidn/lib/x64/*.dll $dist -Force
+          Get-ChildItem libs/DiscordRPC -Recurse -Filter *.dll |
+            Where-Object FullName -Match "x64" |
+            Copy-Item -Destination $dist -Force
+          & "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --compiler-runtime "$dist/TectonicEdit.exe"
+          if ($LASTEXITCODE -ne 0) { throw "windeployqt failed" }
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-x64
+          path: TectonicEngine3-windows-x64/
+          if-no-files-found: error
+
+  build-linux:
+    name: Build - Linux x64 (Release)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          lfs: true
+
+      - name: Install Linux Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y patchelf libgl1-mesa-dev libegl1-mesa-dev libvulkan1 \
+            libxkbcommon-dev libxkbcommon-x11-0 libfontconfig1 libdbus-1-3 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+            libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1
+
+      - name: Install Vulkan SDK
+        uses: jakoch/install-vulkan-sdk-action@v1
+        with:
+          vulkan_version: latest
+          cache: true
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: linux_gcc_64
+          cache: true
+
+      - name: Configure CMake
+        run: cmake -S . -B build_linux_x64 -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+
+      - name: Build
+        run: cmake --build build_linux_x64 --parallel "$(nproc)"
+
+      - name: Stage Game Template
+        run: |
+          bin=build_linux_x64
+          dist=TectonicEngine3-linux-x64
+          mkdir -p "$dist"/{maps,lib,plugins}
+          cp -a Game_Template/. "$dist/"
+          cp "$bin"/{Launcher,libEngine.so,TectonicBuild,TectonicImport,TectonicEdit,bake_lightmap.spv} "$dist/"
+          cp -a "$bin"/libSDL3*.so* "$dist/"
+          cp -a libs/oidn/lib/linux/*.so* "$dist/"
+
+          for m in Core Gui Widgets OpenGL OpenGLWidgets DBus XcbQpa; do
+            cp -a "$QT_ROOT_DIR"/lib/libQt6$m.so* "$dist/lib/"
+          done
+          cp -a "$QT_ROOT_DIR"/lib/libicu*.so* "$dist/lib/"
+          cp -L /usr/lib/x86_64-linux-gnu/libxcb-cursor.so.0 "$dist/lib/"
+          for p in platforms xcbglintegrations imageformats; do
+            cp -a "$QT_ROOT_DIR/plugins/$p" "$dist/plugins/"
+          done
+          printf '[Paths]\nPrefix = .\nPlugins = plugins\n' > "$dist/qt.conf"
+
+          patchelf --force-rpath --set-rpath '$ORIGIN:$ORIGIN/lib' "$dist/TectonicEdit"
+          patchelf --force-rpath --set-rpath '$ORIGIN' "$dist/TectonicBuild"
+          for f in "$dist"/libOpenImageDenoise*.so*; do
+            [ -L "$f" ] || patchelf --set-rpath '$ORIGIN' "$f"
+          done
+
+          for app in Launcher TectonicEdit; do
+            printf '#!/bin/sh\ncd "$(dirname "$(readlink -f "$0")")" && exec ./%s "$@"\n' "$app" > "$dist/$app.sh"
+          done
+          chmod +x "$dist"/*.sh "$dist"/{Launcher,TectonicBuild,TectonicImport,TectonicEdit}
+
+      - name: Check for missing libraries
+        run: |
+          cd TectonicEngine3-linux-x64
+          if ldd Launcher libEngine.so TectonicBuild TectonicImport TectonicEdit plugins/platforms/libqxcb.so | grep "not found"; then
+            exit 1
+          fi
+
+      # tar here so executable bits and symlinks survive the artifact upload
+      - name: Archive
+        run: tar -czf TectonicEngine3-linux-x64.tar.gz TectonicEngine3-linux-x64
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-x64
+          path: TectonicEngine3-linux-x64.tar.gz
+          if-no-files-found: error
+
+  create-release:
+    name: Create Release
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [build-windows, build-linux]
+    runs-on: ubuntu-24.04
+    concurrency: automated-release
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download Windows Build
+        uses: actions/download-artifact@v8
+        with:
+          name: windows-x64
+          path: artifacts/TectonicEngine3-windows-x64
+
+      - name: Download Linux Build
+        uses: actions/download-artifact@v8
+        with:
+          name: linux-x64
+          path: release
+
+      - name: Create Windows Archive
+        run: |
+          cd artifacts
+          zip -r ../release/TectonicEngine3-windows-x64.zip TectonicEngine3-windows-x64
+
+      - name: Move Release Tag
+        run: |
+          git tag -f automated-release
+          git push origin automated-release --force
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: automated-release
+          name: Automated Release
+          body: |
+            Commit: ${{ github.sha }}
+            Build Date: ${{ github.event.head_commit.timestamp }}
+          fail_on_unmatched_files: true
+          files: |
+            release/TectonicEngine3-windows-x64.zip
+            release/TectonicEngine3-linux-x64.tar.gz

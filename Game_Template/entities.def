@@ -1,0 +1,949 @@
+// Tectonic Engine 3 Entity Definitions
+
+"info_player_start"
+{
+    type = "point"
+    color = "60 220 100"
+    size = "0.40"
+    keys { }
+    flags { "1" = "Start Disabled" }
+}
+
+"info_target"
+{
+    type = "point"
+    color = "80 220 230"
+    size = "0.25"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "parentname" { type = "target" label = "Parent" default = "" }
+    }
+}
+
+"info_node"
+{
+    type = "point"
+    color = "230 180 60"
+    size = "0.30"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+    }
+}
+
+"info_monitorcamera"
+{
+    type = "point"
+    color = "80 200 255"
+    size = "0.30"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "fov"        { type = "float"  label = "FOV" default = "75.0" }
+        "radius"     { type = "float"  label = "Far Clip (m)" default = "2000.0" }
+    }
+}
+
+"info_decal"
+{
+    type = "point"
+    color = "60 190 170"
+    size = "0.20"
+    keys
+    {
+        "texture" { type = "material" label = "Decal Material" default = "" }
+        "scale" { type = "float" label = "Scale (m)" default = "1.0" }
+    }
+}
+
+"env_model"
+{
+    type = "point"
+    color = "110 175 255"
+    size = "0.40"
+    keys
+    {
+        "model"          { type = "model" label = "Model (.glb)" default = "models/error.glb" }
+        "scale"          { type = "float" label = "Uniform Scale" default = "1.0" }
+        "lightmap_scale" { type = "float" label = "Lightmap Scale" default = "16.0" }
+    }
+}
+
+"env_model_animated"
+{
+    type = "point"
+    color = "110 175 255"
+    size = "0.40"
+    keys
+    {
+        "targetname"   { type = "string" label = "Name" default = "" }
+        "parentname"   { type = "target" label = "Parent" default = "" }
+        "model"        { type = "model"  label = "Model (.glb)" default = "models/error.glb" }
+        "defaultanim"  { type = "string" label = "Default Animation" default = "" }
+        "scale" { type = "float"  label = "Uniform Scale" default = "1.0" }
+    }
+    flags { "1" = "Start Paused" }
+    inputs { "Enable" "Disable" "Toggle" "PlayAnimationLoop" "PlayAnimation" "StopAnimation" }
+    outputs { "OnAnimationDone" }
+}
+
+"light"
+{
+    type = "point"
+    color = "255 225 90"
+    size = "0.30"
+    keys
+    {
+        "color"   { type = "color_light" label = "Color / Intensity" default = "255 255 255 200" }
+        "radius"   { type = "radius"      label = "Radius (m)" default = "15.0" }
+    }
+}
+
+"light_spot"
+{
+    type = "point"
+    color = "255 225 90"
+    size = "0.30"
+    keys
+    {
+        "color"      { type = "color_light" label = "Color / Intensity" default = "255 255 255 200" }
+        "radius"      { type = "float"       label = "Radius (m)" default = "30.0" }
+        "cone_inner" { type = "float"       label = "Inner Cone (deg)" default = "30.0" }
+        "cone_outer"       { type = "float"       label = "Outer Cone (deg)" default = "45.0" }
+    }
+}
+
+"light_environment"
+{
+    type = "point"
+    color = "255 200 70"
+    size = "0.35"
+    keys
+    {
+        "angles"               { type = "string"      label = "Pitch Yaw Roll (sun direction)" default = "45 45 0" }
+        "color"                { type = "color_light" label = "Sun Color / Intensity" default = "255 245 220 300" }
+        "hascsm"               { type = "bool"        label = "Enable CSM Shadows" default = "1" }
+        "volumetric_intensity" { type = "float"       label = "Volumetric Intensity" default = "0.0" }
+        "volumetric_steps"     { type = "int"         label = "Volumetric Steps" default = "8" }
+    }
+    inputs { "Enable" "Disable" }
+}
+
+"light_dynamic_point"
+{
+    type = "point"
+    color = "255 200 60"
+    size = "0.30"
+    keys
+    {
+        "targetname"           { type = "string"      label = "Name" default = "" }
+        "parentname"           { type = "target"      label = "Parent" default = "" }
+        "color"               { type = "color_light" label = "Color / Intensity" default = "255 255 255 200" }
+        "radius"               { type = "radius"      label = "Radius (m)" default = "15.0" }
+        "style"                { type = "choices"     label = "Light Style" default = "0" options { "0" = "Normal" "1" = "Flicker A" "2" = "Slow Strong Pulse" "3" = "Candle A" "4" = "Fast Strobe" "5" = "Gentle Pulse" "6" = "Flicker B" "7" = "Candle B" "8" = "Candle C" "9" = "Slow Strobe" "10" = "Fluorescent Flicker" "11" = "Slow Pulse No Black" "12" = "Underwater" } }
+        "volumetric_intensity" { type = "float"       label = "Volumetric Intensity" default = "0.0" }
+        "volumetric_steps"     { type = "int"         label = "Volumetric Steps" default = "32" }
+    }
+    flags { "1" = "Start Disabled" "2" = "Cast Shadows" "4" = "Static Shadow" }
+    inputs { "Enable" "Disable" "Toggle" }
+}
+
+"light_dynamic_spot"
+{
+    type = "point"
+    color = "255 200 60"
+    size = "0.30"
+    keys
+    {
+        "targetname"           { type = "string"      label = "Name" default = "" }
+        "parentname"           { type = "target"      label = "Parent" default = "" }
+        "color"               { type = "color_light" label = "Color / Intensity" default = "255 255 255 200" }
+        "radius"               { type = "float"       label = "Radius (m)" default = "30.0" }
+        "cone_inner"          { type = "float"       label = "Inner Cone (deg)" default = "30.0" }
+        "cone_outer"                { type = "float"       label = "Outer Cone (deg)" default = "45.0" }
+        "style"                { type = "choices"     label = "Light Style" default = "0" options { "0" = "Normal" "1" = "Flicker A" "2" = "Slow Strong Pulse" "3" = "Candle A" "4" = "Fast Strobe" "5" = "Gentle Pulse" "6" = "Flicker B" "7" = "Candle B" "8" = "Candle C" "9" = "Slow Strobe" "10" = "Fluorescent Flicker" "11" = "Slow Pulse No Black" "12" = "Underwater" } }
+        "volumetric_intensity" { type = "float"       label = "Volumetric Intensity" default = "0.0" }
+        "volumetric_steps"     { type = "int"         label = "Volumetric Steps" default = "32" }
+    }
+    flags { "1" = "Start Disabled" "2" = "Cast Shadows" "4" = "Static Shadow" }
+    inputs { "Enable" "Disable" "Toggle" }
+}
+
+"env_beam"
+{
+    type = "point"
+    color = "220 90 255"
+    size = "0.25"
+    keys
+    {
+        "targetname"   { type = "string" label = "Name" default = "" }
+        "LightningEnd" { type = "target" label = "End Entity" default = "" }
+        "width"        { type = "float"  label = "Beam Width (m)" default = "0.1" }
+        "rendercolor"  { type = "color"  label = "Color (RGB)" default = "255 255 255" }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" "Toggle" }
+}
+
+"env_cable"
+{
+    type = "point"
+    color = "140 160 190"
+    size = "0.25"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "CableEnd"   { type = "target" label = "End Entity" default = "" }
+        "width"      { type = "float"  label = "Width (m)" default = "0.05" }
+        "slack"      { type = "float"  label = "Slack (m)" default = "0.5" }
+        "segments"   { type = "int"    label = "Segments" default = "16" }
+    }
+}
+
+"env_fade"
+{
+    type = "point"
+    color = "140 80 190"
+    size = "0.25"
+    keys
+    {
+        "targetname"  { type = "string" label = "Name" default = "" }
+        "duration"    { type = "float"  label = "Duration (s)" default = "2.0" }
+        "holdtime"    { type = "float"  label = "Hold Time (s)" default = "0.0" }
+        "rendercolor" { type = "color"  label = "Fade Color (RGB)" default = "0 0 0" }
+        "renderamt"   { type = "float"  label = "Alpha (0-255)" default = "255.0" }
+    }
+    flags { "1" = "Start Disabled" "2" = "Fade In" }
+    inputs { "Fade" }
+}
+
+"env_particle_system"
+{
+    type = "point"
+    color = "255 140 50"
+    size = "0.30"
+    keys
+    {
+        "targetname"  { type = "string" label = "Name" default = "" }
+        "parentname"  { type = "target" label = "Parent" default = "" }
+        "effect_name" { type = "string" label = "Effect Name" default = "" }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" "Toggle" }
+}
+
+"env_postprocess_controller"
+{
+    type = "point"
+    color = "170 90 220"
+    size = "0.30"
+    keys
+    {
+        "targetname"      { type = "string" label = "Name" default = "" }
+        "vignette"        { type = "float"  label = "Vignette" default = "0.0" }
+        "chroma"          { type = "float"  label = "Chromatic Aberration" default = "0.0" }
+        "grain"           { type = "float"  label = "Film Grain" default = "0.0" }
+        "bw"              { type = "float"  label = "Black & White" default = "0.0" }
+        "negative"        { type = "float"  label = "Negative" default = "0.0" }
+        "sepia"           { type = "float"  label = "Sepia" default = "0.0" }
+        "fog_enabled"     { type = "bool"   label = "Enable Fog" default = "0" }
+        "fog_color"       { type = "color"  label = "Fog Color (RGB)" default = "128 128 128" }
+        "fog_start"       { type = "float"  label = "Fog Start (m)" default = "50.0" }
+        "fog_end"         { type = "float"  label = "Fog End (m)" default = "200.0" }
+        "fog_affects_sky" { type = "bool"   label = "Fog Affects Sky" default = "1" }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" "Toggle" "SetVignette" "SetChroma" "SetGrain" "SetBW" "SetNegative" "SetSepia" "EnableFog" "DisableFog" }
+}
+
+"env_screenoverlay"
+{
+    type = "point"
+    color = "180 100 220"
+    size = "0.25"
+    keys
+    {
+        "targetname"   { type = "string"   label = "Name" default = "" }
+        "overlayname1" { type = "material" label = "Overlay Material" default = "" }
+        "rendermode"   { type = "choices"  label = "Render Mode" default = "1" options { "0" = "Additive" "1" = "Alpha" "2" = "Multiply" "3" = "Screen" } }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" "Toggle" }
+}
+
+"env_shake"
+{
+    type = "point"
+    color = "240 90 70"
+    size = "0.30"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "amplitude"  { type = "float"  label = "Amplitude" default = "4.0" }
+        "frequency"  { type = "float"  label = "Frequency" default = "2.5" }
+        "duration"   { type = "float"  label = "Duration (s)" default = "1.0" }
+        "radius"     { type = "radius" label = "Radius (m)" default = "16.0" }
+    }
+    inputs { "StartShake" }
+}
+
+"env_sound"
+{
+    type = "point"
+    color = "80 160 255"
+    size = "0.30"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "parentname" { type = "target" label = "Parent" default = "" }
+        "message"    { type = "sound"  label = "Sound (.mp3)" default = "" }
+        "health"     { type = "float"  label = "Volume (0-10)" default = "10.0" }
+        "pitch"      { type = "float"  label = "Pitch (%)" default = "100.0" }
+        "radius"     { type = "radius" label = "Max Distance (m)" default = "40.0" }
+    }
+    flags { "1" = "Start Disabled" "2" = "Loop" "4" = "Play Everywhere" }
+    inputs { "Enable" "Disable" "Toggle" "SetVolume" "SetPitch" "EnableLoop" "DisableLoop" "ToggleLoop" }
+}
+
+"env_sprite"
+{
+    type = "point"
+    color = "240 120 190"
+    size = "0.25"
+    keys
+    {
+        "targetname"  { type = "string"   label = "Name" default = "" }
+        "parentname"  { type = "target"   label = "Parent" default = "" }
+        "texture"     { type = "material" label = "Sprite Material" default = "" }
+        "rendermode"  { type = "choices"  label = "Billboard Mode" default = "0" options { "0" = "Spherical" "1" = "Cylindrical" } }
+        "scale"       { type = "float"    label = "Scale" default = "1.0" }
+        "rendercolor" { type = "color"    label = "Color (RGB)" default = "255 255 255" }
+        "renderamt"   { type = "float"    label = "Alpha (0-255)" default = "255.0" }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" "Toggle" }
+}
+
+"env_zoom"
+{
+    type = "point"
+    color = "90 210 230"
+    size = "0.25"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "FOV"        { type = "float"  label = "Target FOV" default = "75.0" }
+        "Rate"       { type = "float"  label = "Duration (s)" default = "1.0" }
+    }
+    inputs { "Zoom" "UnZoom" }
+}
+
+"game_end"
+{
+    type = "point"
+    color = "220 50 50"
+    size = "0.25"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+    }
+    inputs { "EndGame" }
+}
+
+"game_text"
+{
+    type = "point"
+    color = "230 230 230"
+    size = "0.25"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "message"    { type = "string" label = "Message" default = "" }
+        "x"          { type = "float"  label = "X (-1 center)" default = "-1.0" }
+        "y"          { type = "float"  label = "Y (-1 center)" default = "-1.0" }
+        "color"      { type = "color"  label = "Text Color (RGB)" default = "255 255 255" }
+        "fadein"     { type = "float"  label = "Fade In (s)" default = "0.5" }
+        "holdtime"   { type = "float"  label = "Hold Time (s)" default = "4.0" }
+        "fadeout"    { type = "float"  label = "Fade Out (s)" default = "0.5" }
+        "scale"      { type = "float"  label = "Scale" default = "1.0" }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" "Display" }
+}
+
+"logic_auto"
+{
+    type = "point"
+    color = "90 210 90"
+    size = "0.25"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+    }
+    outputs { "OnMapSpawn" }
+}
+
+"logic_branch"
+{
+    type = "point"
+    color = "90 210 90"
+    size = "0.25"
+    keys
+    {
+        "targetname"   { type = "string" label = "Name" default = "" }
+        "InitialValue" { type = "bool"   label = "Initial Value" default = "0" }
+    }
+    inputs { "SetValue" "SetValueTest" "Toggle" "ToggleTest" "Test" }
+    outputs { "OnTrue" "OnFalse" }
+}
+
+"logic_case"
+{
+    type = "point"
+    color = "90 210 90"
+    size = "0.25"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "Case01"     { type = "string" label = "Case 01" default = "" }
+        "Case02"     { type = "string" label = "Case 02" default = "" }
+        "Case03"     { type = "string" label = "Case 03" default = "" }
+        "Case04"     { type = "string" label = "Case 04" default = "" }
+        "Case05"     { type = "string" label = "Case 05" default = "" }
+        "Case06"     { type = "string" label = "Case 06" default = "" }
+        "Case07"     { type = "string" label = "Case 07" default = "" }
+        "Case08"     { type = "string" label = "Case 08" default = "" }
+    }
+    inputs { "InValue" "PickRandom" }
+    outputs { "OnCase01" "OnCase02" "OnCase03" "OnCase04" "OnCase05" "OnCase06" "OnCase07" "OnCase08" "OnDefault" }
+}
+
+"logic_compare"
+{
+    type = "point"
+    color = "90 210 90"
+    size = "0.25"
+    keys
+    {
+        "targetname"   { type = "string" label = "Name" default = "" }
+        "InitialValue" { type = "float"  label = "Initial Value" default = "0.0" }
+        "CompareValue" { type = "float"  label = "Compare Value" default = "0.0" }
+    }
+    inputs { "SetValue" "SetCompareValue" "Compare" }
+    outputs { "OnEqualTo" "OnNotEqualTo" "OnGreaterThan" "OnLessThan" "OnGreaterOrEqual" "OnLessOrEqual" }
+}
+
+"logic_multicompare"
+{
+    type = "point"
+    color = "90 210 90"
+    size = "0.25"
+    keys
+    {
+        "targetname"       { type = "string" label = "Name" default = "" }
+        "numinputs"        { type = "int"    label = "Num Inputs" default = "2" }
+        "TargetValue"      { type = "float"  label = "Target Value" default = "1.0" }
+        "ShouldSatisfyAll" { type = "bool"   label = "Satisfy All (AND)" default = "1" }
+    }
+    inputs { "SetInput1" "SetInput2" "SetInput3" "SetInput4" }
+    outputs { "OnTrue" "OnFalse" }
+}
+
+"logic_relay"
+{
+    type = "point"
+    color = "90 210 90"
+    size = "0.25"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+    }
+    flags { "1" = "Start Disabled" "2" = "Only Trigger Once" }
+    inputs { "Enable" "Disable" "Toggle" "Trigger" }
+    outputs { "OnTrigger" }
+}
+
+"logic_timer"
+{
+    type = "point"
+    color = "90 210 90"
+    size = "0.25"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "refire"     { type = "float"  label = "Refire Interval (s)" default = "1.0" }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" "Toggle" "SetTimer" }
+    outputs { "OnTimer" }
+}
+
+"math_counter"
+{
+    type = "point"
+    color = "90 210 90"
+    size = "0.25"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "startvalue" { type = "float"  label = "Start Value" default = "0.0" }
+        "min"        { type = "float"  label = "Min Value" default = "0.0" }
+        "max"        { type = "float"  label = "Max Value" default = "10.0" }
+    }
+    inputs { "Add" "Subtract" "Multiply" "Divide" "SetValue" }
+    outputs { "OutValue" "OnHitMax" "OnHitMin" }
+}
+
+"point_command"
+{
+    type = "point"
+    color = "210 210 210"
+    size = "0.25"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+    }
+    inputs { "Command" }
+}
+
+"point_viewcamera"
+{
+    type = "point"
+    color = "90 220 240"
+    size = "0.30"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" "Toggle" }
+}
+
+"func_brush"
+{
+    type = "solid"
+    color = "180 120 220"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "parentname" { type = "target" label = "Parent" default = "" }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" "Toggle" }
+}
+
+"func_breakable"
+{
+    type = "solid"
+    color = "180 120 220"
+    keys
+    {
+        "targetname"  { type = "string" label = "Name" default = "" }
+        "parentname"  { type = "target" label = "Parent" default = "" }
+        "health"      { type = "float"  label = "Health" default = "1.0" }
+        "break_sound" { type = "sound"  label = "Break Sound (.mp3)" default = "sounds/glass_break.mp3" }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" "Break" }
+    outputs { "OnBreak" "OnDamaged" }
+}
+
+"func_button"
+{
+    type = "solid"
+    color = "180 120 220"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "parentname" { type = "target" label = "Parent" default = "" }
+        "wait"       { type = "float"  label = "Delay Before Reset (s)" default = "0.0" }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" }
+    outputs { "OnPressed" }
+}
+
+"func_clip"
+{
+    type = "solid"
+    color = "220 70 110"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+    }
+}
+
+"func_conveyor"
+{
+    type = "solid"
+    color = "180 120 220"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "speed"      { type = "float"  label = "Speed (m/s)" default = "3.0" }
+        "movedir"    { type = "string" label = "Move Dir (P Y R)" default = "0 0 0" }
+    }
+}
+
+"func_door"
+{
+    type = "solid"
+    color = "180 120 220"
+    keys
+    {
+        "targetname"   { type = "string" label = "Name" default = "" }
+        "parentname"   { type = "target" label = "Parent" default = "" }
+        "speed"        { type = "float"  label = "Speed (m/s)" default = "3.0" }
+        "wait"         { type = "float"  label = "Delay Before Close (s)" default = "4.0" }
+        "movedistance" { type = "float"  label = "Move Distance (m, 0=auto)" default = "0.0" }
+    }
+    flags { "1" = "Start Disabled" "2" = "Start Open" }
+    inputs { "Open" "Close" "Toggle" }
+    outputs { "OnOpen" "OnClose" "OnFullyOpen" "OnFullyClosed" }
+}
+
+"func_door_rotating"
+{
+    type = "solid"
+    color = "180 120 220"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "parentname" { type = "target" label = "Parent" default = "" }
+        "speed"      { type = "float"  label = "Speed (deg/s)" default = "100.0" }
+        "wait"       { type = "float"  label = "Delay Before Close (s)" default = "4.0" }
+        "distance"   { type = "float"  label = "Rotation Angle (deg)" default = "90.0" }
+    }
+    flags { "1" = "Start Disabled" "2" = "Reverse Dir" "4" = "X Axis" "8" = "Z Axis" }
+    inputs { "Open" "Close" "Toggle" }
+    outputs { "OnClose" "OnFullyOpen" "OnFullyClosed" }
+}
+
+"func_friction"
+{
+    type = "solid"
+    color = "180 120 220"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "friction"   { type = "float"  label = "Friction Multiplier" default = "1.0" }
+    }
+}
+
+"func_glass"
+{
+    type = "solid"
+    color = "120 210 255"
+    keys
+    {
+        "targetname"    { type = "string" label = "Name" default = "" }
+        "normal"        { type = "string" label = "Normal Map (.dds)" default = "water_normal.dds" }
+        "refractamount" { type = "float"  label = "Refract Amount" default = "0.1" }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" "Toggle" }
+}
+
+"func_illusionary"
+{
+    type = "solid"
+    color = "180 120 220"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "parentname" { type = "target" label = "Parent" default = "" }
+    }
+}
+
+
+"func_ladder"
+{
+    type = "solid"
+    color = "210 170 70"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "speed"      { type = "float"  label = "Climb Speed (m/s)" default = "3.0" }
+    }
+}
+
+"func_monitor"
+{
+    type = "solid"
+    color = "90 190 240"
+    keys
+    {
+        "targetname" { type = "string"  label = "Name" default = "" }
+        "camera"     { type = "target"  label = "Camera Entity" default = "" }
+        "resolution" { type = "int"     label = "Resolution" default = "512" }
+        "effects"    { type = "choices" label = "Effect" default = "0" options { "0" = "Normal" "1" = "Grayscale" } }
+    }
+    flags { "1" = "Start Disabled" "2" = "Static (Render Once)" }
+    inputs { "Enable" "Disable" "Toggle" }
+}
+
+"func_movelinear"
+{
+    type = "solid"
+    color = "180 120 220"
+    keys
+    {
+        "targetname"    { type = "string" label = "Name" default = "" }
+        "parentname"    { type = "target" label = "Parent" default = "" }
+        "speed"         { type = "float"  label = "Speed (m/s)" default = "3.0" }
+        "movedistance"  { type = "float"  label = "Move Distance (m)" default = "4.0" }
+        "startposition" { type = "float"  label = "Start Position (0-1)" default = "0.0" }
+        "movedir"       { type = "string" label = "Move Dir (P Y R)" default = "0 0 0" }
+    }
+    inputs { "Open" "Close" "Toggle" }
+    outputs { "OnFullyOpen" "OnFullyClosed" }
+}
+
+"func_pendulum"
+{
+    type = "solid"
+    color = "180 120 220"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "speed"      { type = "float"  label = "Speed" default = "50.0" }
+        "distance"   { type = "float"  label = "Swing Angle (deg)" default = "90.0" }
+    }
+    flags { "1" = "Start Disabled" "4" = "X Axis" "8" = "Y Axis" }
+}
+
+"func_plat"
+{
+    type = "solid"
+    color = "180 120 220"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "parentname" { type = "target" label = "Parent" default = "" }
+        "speed"      { type = "float"  label = "Speed (m/s)" default = "1.5" }
+        "wait"       { type = "float"  label = "Wait at Top (s)" default = "3.0" }
+        "height"     { type = "float"  label = "Travel Height (m)" default = "0.0" }
+    }
+    flags { "1" = "Disable Touch Trigger" }
+    inputs { "Toggle" "GoUp" "GoDown" }
+}
+
+"func_precipitation"
+{
+    type = "solid"
+    color = "110 160 240"
+    keys
+    {
+        "targetname" { type = "string"  label = "Name" default = "" }
+        "preciptype" { type = "choices" label = "Precipitation Type" default = "0" options { "0" = "Rain" "1" = "Snow" } }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" "Toggle" }
+}
+
+"func_rotating"
+{
+    type = "solid"
+    color = "180 120 220"
+    keys
+    {
+        "targetname"   { type = "string" label = "Name" default = "" }
+        "speed"        { type = "float"  label = "Max Speed (deg/s)" default = "100.0" }
+        "fan_friction" { type = "float"  label = "Acceleration / Friction" default = "1.0" }
+    }
+    flags { "1" = "Start Disabled" "2" = "Reverse Dir" "4" = "X Axis" "8" = "Z Axis" }
+    inputs { "Start" "Stop" "Toggle" "Reverse" }
+    outputs { "OnStarted" "OnStopped" }
+}
+
+"func_video"
+{
+    type = "solid"
+    color = "150 130 240"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "video"      { type = "string" label = "Video File (.mpg)" default = "" }
+        "loop"       { type = "bool"   label = "Loop Video" default = "1" }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" "Toggle" }
+}
+
+"env_cubemap_box"
+{
+    type = "solid"
+    color = "90 220 220"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+    }
+}
+
+"trigger_autosave"
+{
+    type = "solid"
+    color = "240 160 50"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+    }
+    outputs { "OnTrigger" }
+}
+
+"trigger_chance"
+{
+    type = "solid"
+    color = "240 160 50"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "chance"     { type = "float"  label = "Pass Chance (%)" default = "50.0" }
+        "wait"       { type = "float"  label = "Delay Reset (s)" default = "1.0" }
+    }
+    inputs { "Trigger" }
+    outputs { "OnPass" "OnFail" }
+}
+
+"trigger_dsp"
+{
+    type = "solid"
+    color = "240 160 50"
+    keys
+    {
+        "targetname" { type = "string"  label = "Name" default = "" }
+        "dsp"        { type = "choices" label = "Reverb Preset" default = "0" options { "0" = "Off / Dry" "1" = "Generic" "2" = "Metal" "3" = "Tunnel" "4" = "Chamber" "5" = "Cave" "6" = "Small Room" "7" = "Large Hall" "8" = "Sewer" "9" = "Hangar" "10" = "Basement" } }
+    }
+}
+
+"trigger_gravity"
+{
+    type = "solid"
+    color = "240 160 50"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "gravity"    { type = "float"  label = "Gravity Y (m/s^2)" default = "-9.81" }
+    }
+}
+
+"trigger_hurt"
+{
+    type = "solid"
+    color = "240 90 50"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "damage"     { type = "float"  label = "Damage" default = "10.0" }
+        "damagewait" { type = "float"  label = "Damage Interval (s)" default = "0.5" }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" }
+    outputs { "OnHurtPlayer" }
+}
+
+"trigger_look"
+{
+    type = "solid"
+    color = "240 160 50"
+    keys
+    {
+        "targetname"   { type = "string" label = "Name" default = "" }
+        "target"       { type = "target" label = "Look Target" default = "" }
+        "looktime"     { type = "float"  label = "Dot Threshold (0-1)" default = "0.9" }
+        "lookduration" { type = "float"  label = "Required Time (s)" default = "0.5" }
+        "lookdist"     { type = "float"  label = "Max Distance (m)" default = "15.0" }
+    }
+    flags { "1" = "Start Disabled" "2" = "Fire Once" }
+    outputs { "OnLookingAt" }
+}
+
+"trigger_multiple"
+{
+    type = "solid"
+    color = "240 160 50"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "wait"       { type = "float"  label = "Delay Reset (s)" default = "0.0" }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" }
+    outputs { "OnTrigger" }
+}
+
+"trigger_once"
+{
+    type = "solid"
+    color = "240 160 50"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" }
+    outputs { "OnTrigger" }
+}
+
+"trigger_proximity"
+{
+    type = "solid"
+    color = "240 160 50"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "radius"     { type = "radius" label = "Radius (m)" default = "4.0" }
+    }
+    outputs { "OnNearest" "OnFarther" }
+}
+
+"trigger_push"
+{
+    type = "solid"
+    color = "240 160 50"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "speed"      { type = "float"  label = "Push Speed (m/s)" default = "12.5" }
+        "movedir"    { type = "string" label = "Push Dir (P Y R)" default = "0 0 0" }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" }
+}
+
+"trigger_still"
+{
+    type = "solid"
+    color = "240 160 50"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "waittime"   { type = "float"  label = "Wait Time (s)" default = "3.0" }
+    }
+    outputs { "OnStill" "OnMoving" }
+}
+
+"trigger_teleport"
+{
+    type = "solid"
+    color = "240 160 50"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "target"     { type = "target" label = "Destination" default = "" }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" }
+    outputs { "OnTeleport" }
+}
+
+"func_water"
+{
+    type = "solid"
+    color = "80 160 255"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+    }
+}

@@ -1,0 +1,43 @@
+// Tectonic Engine 3 Sprinkle Definitions
+
+"Barrels"
+{
+    grid = "1.5"
+    item
+    {
+        class = "env_model"
+        weight = "1.0"
+        model = "models/barrel_01.glb"
+        scale_min = "0.95"
+        scale_max = "1.05"
+    }
+    item
+    {
+        class = "env_model"
+        weight = "1.0"
+        model = "models/barrel_02.glb"
+        scale_min = "0.95"
+        scale_max = "1.05"
+    }
+}
+
+"Furniture"
+{
+    grid = "2.0"
+    item
+    {
+        class = "env_model"
+        weight = "1.0"
+        model = "models/greenchair_01.glb"
+        scale_min = "1.0"
+        scale_max = "1.0"
+    }
+    item
+    {
+        class = "env_model"
+        weight = "0.6"
+        model = "models/wooden_table_02.glb"
+        scale_min = "1.0"
+        scale_max = "1.0"
+    }
+}

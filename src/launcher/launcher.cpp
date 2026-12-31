@@ -1,0 +1,90 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025-2027 Soft Sprint Studios
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+#include "platform.h"
+#ifdef PLATFORM_WINDOWS
+#include <windows.h>
+#else
+#include <dlfcn.h>
+#endif
+#include <iostream>
+
+using EngineMainFunc = int (*)(int, char**);
+
+#ifdef PLATFORM_WINDOWS
+// Hint Windows to prefer discrete AMD/NVIDIA GPUs over integrated ones (mostly for laptops).
+extern "C"
+{
+    __declspec(dllexport) DWORD NvOptimusEnablement = 0x00000001;
+    __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 0x00000001;
+}
+
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)
+{
+    int result = 0;
+    HMODULE engineLib = LoadLibraryA("engine.dll");
+    if (!engineLib)
+    {
+        MessageBoxA(nullptr, "Failed to load engine.dll", "Engine Error", MB_ICONERROR | MB_OK);
+        return -1;
+    }
+
+    auto Engine_Main = reinterpret_cast<EngineMainFunc>(GetProcAddress(engineLib, "Engine_Main"));
+    if (!Engine_Main)
+    {
+        MessageBoxA(nullptr, "Failed to load engine.dll", "Engine Error", MB_ICONERROR | MB_OK);
+        FreeLibrary(engineLib);
+        return -1;
+    }
+
+    result = Engine_Main(__argc, __argv);
+    FreeLibrary(engineLib);
+
+    return result;
+}
+#else
+int main(int argc, char* argv[])
+{
+    int result = 0;
+    void* engineLib = dlopen("./libEngine.so", RTLD_NOW | RTLD_GLOBAL);
+    if (!engineLib)
+    {
+        std::cerr << "Failed to load libengine.so: " << dlerror() << std::endl;
+        return -1;
+    }
+
+    dlerror();
+    auto Engine_Main = reinterpret_cast<EngineMainFunc>(dlsym(engineLib, "Engine_Main"));
+    if (const char* error = dlerror())
+    {
+        std::cerr << "Failed to load libengine.so: " << dlerror() << std::endl;
+        dlclose(engineLib);
+        return -1;
+    }
+
+    result = Engine_Main(argc, argv);
+    dlclose(engineLib);
+
+    return result;
+}
+#endif

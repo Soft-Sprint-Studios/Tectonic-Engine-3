@@ -1,0 +1,57 @@
+/*
+ * MIT License
+ *
+ * Copyright (c) 2025-2027 Soft Sprint Studios
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+#include "entities.h"
+#include "shake.h"
+
+class EnvShake : public Entity
+{
+public:
+    void Spawn(const EntityData& entData) override
+    {
+        Entity::Spawn(entData);
+        m_amplitude = GetFloat("amplitude", 4.0f) * (1.0f / 32.0f);
+        m_frequency = GetFloat("frequency", 2.5f);
+        m_duration = GetFloat("duration", 1.0f);
+        m_radius = GetFloat("radius", 500.0f) * (1.0f / 32.0f);
+    }
+
+    void AcceptInput(const std::string& input, const std::string& param) override
+    {
+        if (input == "StartShake")
+            Shake::AddShake(GetOrigin(), m_amplitude, m_frequency, m_duration, m_radius);
+    }
+
+    bool IsCollidable() const override
+    {
+        return false;
+    }
+
+private:
+    float m_amplitude = 0.0f;
+    float m_frequency = 0.0f;
+    float m_duration = 0.0f;
+    float m_radius = 0.0f;
+};
+
+LINK_ENTITY_TO_CLASS("env_shake", EnvShake)

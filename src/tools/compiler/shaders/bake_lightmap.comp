@@ -1,0 +1,315 @@
+#version 460
+#extension GL_EXT_ray_query : require
+#extension GL_EXT_nonuniform_qualifier : require
+ 
+#define MAX_BAKE_TEX 512
+ 
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+ 
+struct TexelInput
+{
+    vec4 posValid;
+    vec4 normalPad;
+    vec4 uvTex;
+    vec4 uvTex2;
+};
+ 
+struct LightGPU
+{
+    vec4 posType;
+    vec4 colorRadius;
+    vec4 dirInner;
+    vec4 outerPad;
+};
+ 
+struct TriData
+{
+    vec4 normalHasLM;
+    vec4 albedo;
+    vec4 lmUV01;
+    vec4 lmUV2Pad;
+};
+ 
+layout(binding = 0) uniform accelerationStructureEXT u_tlas;
+layout(std430, binding = 1) readonly buffer TexelBuf { TexelInput texels[]; };
+layout(std430, binding = 2) readonly buffer LightBuf { LightGPU lights[]; };
+layout(std430, binding = 3) readonly buffer TriBuf { TriData tris[]; };
+layout(std430, binding = 4) buffer OutColorBuf { vec4 outColor[]; };
+layout(std430, binding = 5) buffer OutDirBuf { vec4 outDir[]; };
+layout(std430, binding = 6) readonly buffer BounceReadBuf { vec4 bounceRead[]; };
+layout(std430, binding = 7) writeonly buffer BounceWriteBuf { vec4 bounceWrite[]; };
+layout(std430, binding = 8) buffer AlbedoBuf { vec4 albedoAtlas[]; };
+layout(binding = 9) uniform sampler2D u_albedoTex[MAX_BAKE_TEX];
+ 
+layout(push_constant) uniform PushData
+{
+    uint texelCount;
+    uint lightCount;
+    uint giSamples;
+    uint passMode;
+    uint lmWidth;
+    uint lmHeight;
+    uint bounceIndex;
+    uint csmSun;
+    uint albedoEnabled;
+    uint pad;
+} pc;
+ 
+float Hash(uint s)
+{
+    s = (s ^ 61u) ^ (s >> 16u);
+    s *= 9u;
+    s = s ^ (s >> 4u);
+    s *= 0x27d4eb2du;
+    s = s ^ (s >> 15u);
+    return float(s) * (1.0 / 4294967296.0);
+}
+ 
+vec3 CosineHemisphere(vec3 n, float u1, float u2)
+{
+    float r = sqrt(u1);
+    float phi = 6.2831853 * u2;
+    vec3 up = abs(n.y) < 0.999 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+    vec3 t = normalize(cross(up, n));
+    vec3 b = cross(n, t);
+    return normalize(t * (r * cos(phi)) + b * (r * sin(phi)) + n * sqrt(max(0.0, 1.0 - u1)));
+}
+ 
+bool TraceOccluded(vec3 origin, vec3 dir, float tMin, float tMax)
+{
+    rayQueryEXT rq;
+    rayQueryInitializeEXT(rq, u_tlas, gl_RayFlagsOpaqueEXT | gl_RayFlagsTerminateOnFirstHitEXT, 0xFF, origin, tMin, dir, tMax);
+    while (rayQueryProceedEXT(rq)) {}
+    return rayQueryGetIntersectionTypeEXT(rq, true) != gl_RayQueryCommittedIntersectionNoneEXT;
+}
+ 
+vec3 SampleBounce(vec2 uv)
+{
+    vec2 p = uv * vec2(float(pc.lmWidth), float(pc.lmHeight)) - 0.5;
+    ivec2 base = ivec2(floor(p));
+    vec2 f = fract(p);
+ 
+    vec3 sum = vec3(0.0);
+    float wSum = 0.0;
+ 
+    for (int dy = 0; dy <= 1; ++dy)
+    {
+        for (int dx = 0; dx <= 1; ++dx)
+        {
+            int x = clamp(base.x + dx, 0, int(pc.lmWidth) - 1);
+            int y = clamp(base.y + dy, 0, int(pc.lmHeight) - 1);
+            vec4 s = bounceRead[y * int(pc.lmWidth) + x];
+            if (s.a > 0.5)
+            {
+                float wx = (dx == 0) ? (1.0 - f.x) : f.x;
+                float wy = (dy == 0) ? (1.0 - f.y) : f.y;
+                float w = wx * wy;
+                sum += s.rgb * w;
+                wSum += w;
+            }
+        }
+    }
+    return (wSum > 0.0) ? (sum / wSum) : vec3(0.0);
+}
+ 
+vec3 SampleAlbedoTex(uint texIndex, vec2 uv)
+{
+    vec4 s = texture(nonuniformEXT(u_albedoTex[texIndex]), uv);
+    return (s.a < 0.1) ? vec3(0.0) : s.rgb;
+}
+ 
+vec3 SampleAlbedo(vec2 uv)
+{
+    vec2 p = uv * vec2(float(pc.lmWidth), float(pc.lmHeight)) - 0.5;
+    ivec2 base = ivec2(floor(p));
+    vec2 f = fract(p);
+ 
+    vec3 sum = vec3(0.0);
+    float wSum = 0.0;
+ 
+    for (int dy = 0; dy <= 1; ++dy)
+    {
+        for (int dx = 0; dx <= 1; ++dx)
+        {
+            int x = clamp(base.x + dx, 0, int(pc.lmWidth) - 1);
+            int y = clamp(base.y + dy, 0, int(pc.lmHeight) - 1);
+            vec4 s = albedoAtlas[y * int(pc.lmWidth) + x];
+            if (s.a > 0.5)
+            {
+                float wx = (dx == 0) ? (1.0 - f.x) : f.x;
+                float wy = (dy == 0) ? (1.0 - f.y) : f.y;
+                float w = wx * wy;
+                sum += s.rgb * w;
+                wSum += w;
+            }
+        }
+    }
+    return (wSum > 0.0) ? (sum / wSum) : vec3(0.5);
+}
+ 
+void main()
+{
+    uint idx = gl_GlobalInvocationID.x;
+    if (idx >= pc.texelCount)
+    {
+        return;
+    }
+ 
+    TexelInput tex = texels[idx];
+ 
+    if (pc.passMode == 2u)
+    {
+        vec4 alb = vec4(0.0);
+        if (pc.albedoEnabled == 1u && tex.uvTex.w > 0.5 && tex.uvTex.z >= -0.5)
+        {
+            vec3 a = SampleAlbedoTex(uint(tex.uvTex.z), tex.uvTex.xy);
+            if (tex.uvTex2.w > 0.001 && tex.uvTex2.z >= -0.5)
+            {
+                vec3 b = SampleAlbedoTex(uint(tex.uvTex2.z), tex.uvTex2.xy);
+                a = mix(a, b, clamp(tex.uvTex2.w, 0.0, 1.0));
+            }
+            alb = vec4(a, 1.0);
+        }
+        albedoAtlas[idx] = alb;
+        return;
+    }
+ 
+    if (tex.posValid.w < 0.5)
+    {
+        if (pc.passMode == 0u)
+        {
+            outColor[idx] = vec4(0.0);
+            outDir[idx] = vec4(0.0);
+        }
+        bounceWrite[idx] = vec4(0.0);
+        return;
+    }
+ 
+    vec3 pos = tex.posValid.xyz;
+    vec3 n = normalize(tex.normalPad.xyz);
+    vec3 origin = pos + n * 0.01;
+ 
+    if (pc.passMode == 0u)
+    {
+        vec3 irradiance = vec3(0.0);
+        vec3 dirSum = vec3(0.0);
+        float energySum = 0.0;
+        float sunMask = 0.0;
+        vec3 sunDirect = vec3(0.0);
+ 
+        for (uint i = 0u; i < pc.lightCount; ++i)
+        {
+            LightGPU l = lights[i];
+            int lType = int(l.posType.w + 0.5);
+ 
+            if (lType == 2)
+            {
+                vec3 L = normalize(l.dirInner.xyz);
+                float ndl = max(dot(n, L), 0.0);
+                if (ndl <= 0.0) continue;
+                if (!TraceOccluded(origin, L, 0.005, 500.0))
+                {
+                    sunMask = 1.0;
+                    vec3 contrib = l.colorRadius.rgb * ndl;
+                    if (pc.csmSun == 1u)
+                    {
+                        sunDirect += contrib;
+                    }
+                    else
+                    {
+                        irradiance += contrib;
+                    }
+                    float lum = dot(contrib, vec3(0.2126, 0.7152, 0.0722));
+                    dirSum += L * lum;
+                    energySum += lum;
+                }
+                continue;
+            }
+ 
+            vec3 toLight = l.posType.xyz - pos;
+            float dist = length(toLight);
+            if (dist <= 0.0001 || dist >= l.colorRadius.w) continue;
+ 
+            vec3 L = toLight / dist;
+            float ndl = max(dot(n, L), 0.0);
+            if (ndl <= 0.0) continue;
+ 
+            float atten = 1.0 - (dist / l.colorRadius.w);
+            atten *= atten;
+ 
+            if (lType == 1)
+            {
+                float theta = dot(L, normalize(-l.dirInner.xyz));
+                float eps = max(l.dirInner.w - l.outerPad.x, 0.0001);
+                float spot = clamp((theta - l.outerPad.x) / eps, 0.0, 1.0);
+                if (spot <= 0.0) continue;
+                atten *= spot;
+            }
+ 
+            if (!TraceOccluded(origin, L, 0.005, max(dist - 0.02, 0.01)))
+            {
+                vec3 contrib = l.colorRadius.rgb * atten * ndl;
+                irradiance += contrib;
+                float lum = dot(contrib, vec3(0.2126, 0.7152, 0.0722));
+                dirSum += L * lum;
+                energySum += lum;
+            }
+        }
+ 
+        outColor[idx] = vec4(irradiance, sunMask);
+        outDir[idx] = vec4(dirSum, energySum);
+        bounceWrite[idx] = vec4(irradiance + sunDirect, 1.0);
+        return;
+    }
+
+    vec3 bounceIrradiance = vec3(0.0);
+    vec3 bounceDirSum = vec3(0.0);
+    float bounceEnergySum = 0.0;
+ 
+    if (pc.giSamples > 0u)
+    {
+        for (uint s = 0u; s < pc.giSamples; ++s)
+        {
+            uint seed = idx * 9781u + s * 6271u + pc.bounceIndex * 2654435761u;
+            float u1 = Hash(seed + 1u);
+            float u2 = Hash(seed + 13u);
+            vec3 dir = CosineHemisphere(n, u1, u2);
+ 
+            rayQueryEXT rq;
+            rayQueryInitializeEXT(rq, u_tlas, gl_RayFlagsOpaqueEXT, 0xFF, origin, 0.005, dir, 200.0);
+            while (rayQueryProceedEXT(rq)) {}
+ 
+            if (rayQueryGetIntersectionTypeEXT(rq, true) == gl_RayQueryCommittedIntersectionTriangleEXT)
+            {
+                uint prim = rayQueryGetIntersectionPrimitiveIndexEXT(rq, true);
+                TriData tri = tris[prim];
+                if (tri.normalHasLM.w < 0.5) 
+                    continue;
+
+                if (dot(tri.normalHasLM.xyz, -dir) <= 0.0) 
+                    continue;
+ 
+                vec2 bary = rayQueryGetIntersectionBarycentricsEXT(rq, true);
+                float w = 1.0 - bary.x - bary.y;
+                vec2 hitUV = tri.lmUV01.xy * w + tri.lmUV01.zw * bary.x + tri.lmUV2Pad.xy * bary.y;
+ 
+                vec3 hitAlbedo = (tri.albedo.a > 0.5) ? SampleAlbedo(hitUV) : tri.albedo.rgb;
+                vec3 incoming = SampleBounce(hitUV) * hitAlbedo;
+                bounceIrradiance += incoming;
+                float lum = dot(incoming, vec3(0.2126, 0.7152, 0.0722));
+                bounceDirSum += dir * lum;
+                bounceEnergySum += lum;
+            }
+        }
+ 
+        float invSamples = 1.0 / float(pc.giSamples);
+        bounceIrradiance *= invSamples;
+        bounceDirSum *= invSamples;
+        bounceEnergySum *= invSamples;
+    }
+ 
+    vec4 prevTotal = outColor[idx];
+    outColor[idx] = vec4(prevTotal.rgb + bounceIrradiance, prevTotal.a);
+    outDir[idx] = outDir[idx] + vec4(bounceDirSum, bounceEnergySum);
+    bounceWrite[idx] = vec4(bounceIrradiance, 1.0);
+}
