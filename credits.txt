@@ -1,3 +1,0 @@
-Main credits:
-Pathos engine: https://github.com/TheOverfloater/pathos-public (for inspiration of some coding style and ideas like save game api definition in each entity)
-all third party libs under 3rdpartylicenses.txt

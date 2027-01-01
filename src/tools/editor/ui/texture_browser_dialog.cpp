@@ -74,6 +74,8 @@ namespace Editor
         m_list->clear();
         for (const QString& name : m_mats.GetMaterialNames())
         {
+            if (name.startsWith("models/"))
+                continue;
             if (!filter.isEmpty() && !name.contains(filter, Qt::CaseInsensitive))
                 continue;
             auto* item = new QListWidgetItem(QIcon(m_mats.GetThumbnail(name.toStdString())), name, m_list);
