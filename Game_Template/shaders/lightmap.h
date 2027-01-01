@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 uniform int r_lightmap_bicubic;
 
 vec4 cubic(float v)

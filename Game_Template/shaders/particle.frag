@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 in vec2 fTex;
 in float fDepth;
 in vec4 fCol;

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 out vec4 FragColor;
 in vec2 TexCoord;
 uniform sampler2D u_texture;

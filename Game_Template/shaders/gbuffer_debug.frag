@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 #include "common.h"
 out vec4 FragColor;
 in vec2 TexCoords;

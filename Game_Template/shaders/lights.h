@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 struct LightData 
 {
     vec4 posRadius;

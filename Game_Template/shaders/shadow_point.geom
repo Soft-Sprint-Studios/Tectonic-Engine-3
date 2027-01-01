@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 layout (triangles) in;
 layout (triangle_strip, max_vertices=18) out;
 

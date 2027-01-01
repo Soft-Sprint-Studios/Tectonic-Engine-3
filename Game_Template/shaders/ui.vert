@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 layout (location = 0) in vec4 vertex;
 
 out vec2 TexCoords;

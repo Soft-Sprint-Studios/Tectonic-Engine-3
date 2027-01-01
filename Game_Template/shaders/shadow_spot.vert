@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 layout (location = 0) in vec3 aPos;
 layout (location = 7) in uvec4 aJoints;
 layout (location = 8) in vec4 aWeights;

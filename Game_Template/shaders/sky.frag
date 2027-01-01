@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 #define PI 3.14159265359
 
 layout(location = 0) out vec4 FragColor;

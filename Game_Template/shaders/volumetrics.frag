@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 #include "lights.h"
 in vec2 TexCoords;
 

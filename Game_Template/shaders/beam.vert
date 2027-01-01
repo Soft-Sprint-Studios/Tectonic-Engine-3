@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 layout (location = 0) in vec2 aPos;
 
 uniform mat4 u_view;

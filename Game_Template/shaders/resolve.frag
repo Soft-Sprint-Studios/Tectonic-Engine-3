@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 #include "lights.h"
 #include "common.h"
 #include "pbr.h"

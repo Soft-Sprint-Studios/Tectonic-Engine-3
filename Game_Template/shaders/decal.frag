@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 #include "common.h"
 
 layout (location = 0) out vec2 gNormal;

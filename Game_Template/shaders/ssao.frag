@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: 0BSD */
 out float FragColor;
 in vec2 TexCoords;
 
