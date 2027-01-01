@@ -60,7 +60,18 @@ namespace Editor
             EntityDef def;
             def.className = tok;
             std::string brace;
-            if (!lex.Next(brace) || brace != "{")
+            if (!lex.Next(brace))
+                break;
+            if (brace == "base")
+            {
+                std::string eq, val;
+                lex.Next(eq);
+                lex.Next(val);
+                def.base = val;
+                if (!lex.Next(brace))
+                    break;
+            }
+            if (brace != "{")
             {
                 qWarning() << "EntityDefLibrary: Expected '{' after" << QString::fromStdString(tok) << "got"
                            << QString::fromStdString(brace);
@@ -75,6 +86,7 @@ namespace Editor
                     lex.Next(eq);
                     lex.Next(val);
                     def.isSolid = (val == "solid");
+                    def.isBase = (val == "base");
                 }
                 else if (tok == "color")
                 {
@@ -202,6 +214,45 @@ namespace Editor
             }
             m_defs[def.className] = std::move(def);
         }
+
+        for (auto& [name, def] : m_defs)
+        {
+            if (def.base.empty())
+                continue;
+            auto baseIt = m_defs.find(def.base);
+            if (baseIt == m_defs.end())
+            {
+                qWarning() << "EntityDefLibrary:" << QString::fromStdString(def.className)
+                           << "has unknown base" << QString::fromStdString(def.base);
+                continue;
+            }
+            const EntityDef& base = baseIt->second;
+
+            for (const EntityKeyDef& bk : base.keys)
+            {
+                bool overridden = false;
+                for (const EntityKeyDef& ck : def.keys)
+                    if (ck.name == bk.name)
+                        overridden = true;
+                if (!overridden)
+                    def.keys.insert(def.keys.begin(), bk);
+            }
+            for (const EntityFlagDef& bf : base.flags)
+            {
+                bool overridden = false;
+                for (const EntityFlagDef& cf : def.flags)
+                    if (cf.bit == bf.bit)
+                        overridden = true;
+                if (!overridden)
+                    def.flags.push_back(bf);
+            }
+            for (const QString& io : base.inputs)
+                if (!def.inputs.contains(io))
+                    def.inputs.push_back(io);
+            for (const QString& io : base.outputs)
+                if (!def.outputs.contains(io))
+                    def.outputs.push_back(io);
+        }
     }
 
     const EntityDef* EntityDefLibrary::Find(const std::string& className) const
@@ -214,7 +265,7 @@ namespace Editor
     {
         QStringList out;
         for (const auto& [name, d] : m_defs)
-            if (!d.isSolid)
+            if (!d.isSolid && !d.isBase)
                 out.push_back(QString::fromStdString(name));
         return out;
     }
@@ -223,7 +274,7 @@ namespace Editor
     {
         QStringList out;
         for (const auto& [name, d] : m_defs)
-            if (d.isSolid)
+            if (d.isSolid && !d.isBase)
                 out.push_back(QString::fromStdString(name));
         return out;
     }

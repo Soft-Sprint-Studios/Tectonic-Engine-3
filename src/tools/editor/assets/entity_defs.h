@@ -50,6 +50,8 @@ namespace Editor
     struct EntityDef
     {
         std::string className;
+        std::string base;
+        bool isBase = false;
         bool isSolid = false;
         QColor color{80, 220, 110};
         float halfSize = 0.3f;

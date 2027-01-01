@@ -1,15 +1,28 @@
 // Tectonic Engine 3 Entity Definitions
+"Base"
+{
+    type = "base"
+    keys
+    {
+        "targetname" { type = "string" label = "Name" default = "" }
+        "parentname" { type = "target" label = "Parent" default = "" }
+        "angles"     { type = "string" label = "Pitch Yaw Roll" default = "0 0 0" }
+        "spawnflags" { type = "integer" label = "Spawn Flags" default = "0" }
+    }
+    flags { "1" = "Start Disabled" }
+    inputs { "Enable" "Disable" "Toggle" "SetParent" "ClearParent" }
+}
 
 "info_player_start"
+    base = "Base"
 {
     type = "point"
     color = "60 220 100"
     size = "0.40"
-    keys { }
-    flags { "1" = "Start Disabled" }
-}
+    }
 
 "info_target"
+    base = "Base"
 {
     type = "point"
     color = "80 220 230"
@@ -22,6 +35,7 @@
 }
 
 "info_node"
+    base = "Base"
 {
     type = "point"
     color = "230 180 60"
@@ -33,6 +47,7 @@
 }
 
 "info_monitorcamera"
+    base = "Base"
 {
     type = "point"
     color = "80 200 255"
@@ -46,6 +61,7 @@
 }
 
 "info_decal"
+    base = "Base"
 {
     type = "point"
     color = "60 190 170"
@@ -71,6 +87,7 @@
 }
 
 "env_model_animated"
+    base = "Base"
 {
     type = "point"
     color = "110 175 255"
@@ -84,7 +101,7 @@
         "scale" { type = "float"  label = "Uniform Scale" default = "1.0" }
     }
     flags { "1" = "Start Paused" }
-    inputs { "Enable" "Disable" "Toggle" "PlayAnimationLoop" "PlayAnimation" "StopAnimation" }
+    inputs { "PlayAnimationLoop" "PlayAnimation" "StopAnimation" }
     outputs { "OnAnimationDone" }
 }
 
@@ -115,6 +132,7 @@
 }
 
 "light_environment"
+    base = "Base"
 {
     type = "point"
     color = "255 200 70"
@@ -127,10 +145,10 @@
         "volumetric_intensity" { type = "float"       label = "Volumetric Intensity" default = "0.0" }
         "volumetric_steps"     { type = "int"         label = "Volumetric Steps" default = "8" }
     }
-    inputs { "Enable" "Disable" }
 }
 
 "light_dynamic_point"
+    base = "Base"
 {
     type = "point"
     color = "255 200 60"
@@ -146,10 +164,10 @@
         "volumetric_steps"     { type = "int"         label = "Volumetric Steps" default = "32" }
     }
     flags { "1" = "Start Disabled" "2" = "Cast Shadows" "4" = "Static Shadow" }
-    inputs { "Enable" "Disable" "Toggle" }
 }
 
 "light_dynamic_spot"
+    base = "Base"
 {
     type = "point"
     color = "255 200 60"
@@ -167,10 +185,10 @@
         "volumetric_steps"     { type = "int"         label = "Volumetric Steps" default = "32" }
     }
     flags { "1" = "Start Disabled" "2" = "Cast Shadows" "4" = "Static Shadow" }
-    inputs { "Enable" "Disable" "Toggle" }
 }
 
 "env_beam"
+    base = "Base"
 {
     type = "point"
     color = "220 90 255"
@@ -182,11 +200,10 @@
         "width"        { type = "float"  label = "Beam Width (m)" default = "0.1" }
         "rendercolor"  { type = "color"  label = "Color (RGB)" default = "255 255 255" }
     }
-    flags { "1" = "Start Disabled" }
-    inputs { "Enable" "Disable" "Toggle" }
 }
 
 "env_cable"
+    base = "Base"
 {
     type = "point"
     color = "140 160 190"
@@ -202,6 +219,7 @@
 }
 
 "env_fade"
+    base = "Base"
 {
     type = "point"
     color = "140 80 190"
@@ -219,6 +237,7 @@
 }
 
 "env_particle_system"
+    base = "Base"
 {
     type = "point"
     color = "255 140 50"
@@ -229,11 +248,10 @@
         "parentname"  { type = "target" label = "Parent" default = "" }
         "effect_name" { type = "string" label = "Effect Name" default = "" }
     }
-    flags { "1" = "Start Disabled" }
-    inputs { "Enable" "Disable" "Toggle" }
 }
 
 "env_postprocess_controller"
+    base = "Base"
 {
     type = "point"
     color = "170 90 220"
@@ -253,11 +271,11 @@
         "fog_end"         { type = "float"  label = "Fog End (m)" default = "200.0" }
         "fog_affects_sky" { type = "bool"   label = "Fog Affects Sky" default = "1" }
     }
-    flags { "1" = "Start Disabled" }
-    inputs { "Enable" "Disable" "Toggle" "SetVignette" "SetChroma" "SetGrain" "SetBW" "SetNegative" "SetSepia" "EnableFog" "DisableFog" }
+    inputs { "SetVignette" "SetChroma" "SetGrain" "SetBW" "SetNegative" "SetSepia" "EnableFog" "DisableFog" }
 }
 
 "env_screenoverlay"
+    base = "Base"
 {
     type = "point"
     color = "180 100 220"
@@ -268,11 +286,10 @@
         "overlayname1" { type = "material" label = "Overlay Material" default = "" }
         "rendermode"   { type = "choices"  label = "Render Mode" default = "1" options { "0" = "Additive" "1" = "Alpha" "2" = "Multiply" "3" = "Screen" } }
     }
-    flags { "1" = "Start Disabled" }
-    inputs { "Enable" "Disable" "Toggle" }
 }
 
 "env_shake"
+    base = "Base"
 {
     type = "point"
     color = "240 90 70"
@@ -289,6 +306,7 @@
 }
 
 "env_sound"
+    base = "Base"
 {
     type = "point"
     color = "80 160 255"
@@ -303,10 +321,11 @@
         "radius"     { type = "radius" label = "Max Distance (m)" default = "40.0" }
     }
     flags { "1" = "Start Disabled" "2" = "Loop" "4" = "Play Everywhere" }
-    inputs { "Enable" "Disable" "Toggle" "SetVolume" "SetPitch" "EnableLoop" "DisableLoop" "ToggleLoop" }
+    inputs { "SetVolume" "SetPitch" "EnableLoop" "DisableLoop" "ToggleLoop" }
 }
 
 "env_sprite"
+    base = "Base"
 {
     type = "point"
     color = "240 120 190"
@@ -321,11 +340,10 @@
         "rendercolor" { type = "color"    label = "Color (RGB)" default = "255 255 255" }
         "renderamt"   { type = "float"    label = "Alpha (0-255)" default = "255.0" }
     }
-    flags { "1" = "Start Disabled" }
-    inputs { "Enable" "Disable" "Toggle" }
 }
 
 "env_zoom"
+    base = "Base"
 {
     type = "point"
     color = "90 210 230"
@@ -340,6 +358,7 @@
 }
 
 "game_end"
+    base = "Base"
 {
     type = "point"
     color = "220 50 50"
@@ -352,6 +371,7 @@
 }
 
 "game_text"
+    base = "Base"
 {
     type = "point"
     color = "230 230 230"
@@ -368,11 +388,11 @@
         "fadeout"    { type = "float"  label = "Fade Out (s)" default = "0.5" }
         "scale"      { type = "float"  label = "Scale" default = "1.0" }
     }
-    flags { "1" = "Start Disabled" }
-    inputs { "Enable" "Disable" "Display" }
+    inputs { "Display" }
 }
 
 "logic_auto"
+    base = "Base"
 {
     type = "point"
     color = "90 210 90"
@@ -385,6 +405,7 @@
 }
 
 "logic_branch"
+    base = "Base"
 {
     type = "point"
     color = "90 210 90"
@@ -394,11 +415,12 @@
         "targetname"   { type = "string" label = "Name" default = "" }
         "InitialValue" { type = "bool"   label = "Initial Value" default = "0" }
     }
-    inputs { "SetValue" "SetValueTest" "Toggle" "ToggleTest" "Test" }
+    inputs { "SetValue" "SetValueTest" "ToggleTest" "Test" }
     outputs { "OnTrue" "OnFalse" }
 }
 
 "logic_case"
+    base = "Base"
 {
     type = "point"
     color = "90 210 90"
@@ -420,6 +442,7 @@
 }
 
 "logic_compare"
+    base = "Base"
 {
     type = "point"
     color = "90 210 90"
@@ -435,6 +458,7 @@
 }
 
 "logic_multicompare"
+    base = "Base"
 {
     type = "point"
     color = "90 210 90"
@@ -451,6 +475,7 @@
 }
 
 "logic_relay"
+    base = "Base"
 {
     type = "point"
     color = "90 210 90"
@@ -460,11 +485,12 @@
         "targetname" { type = "string" label = "Name" default = "" }
     }
     flags { "1" = "Start Disabled" "2" = "Only Trigger Once" }
-    inputs { "Enable" "Disable" "Toggle" "Trigger" }
+    inputs { "Trigger" }
     outputs { "OnTrigger" }
 }
 
 "logic_timer"
+    base = "Base"
 {
     type = "point"
     color = "90 210 90"
@@ -474,12 +500,12 @@
         "targetname" { type = "string" label = "Name" default = "" }
         "refire"     { type = "float"  label = "Refire Interval (s)" default = "1.0" }
     }
-    flags { "1" = "Start Disabled" }
-    inputs { "Enable" "Disable" "Toggle" "SetTimer" }
+    inputs { "SetTimer" }
     outputs { "OnTimer" }
 }
 
 "math_counter"
+    base = "Base"
 {
     type = "point"
     color = "90 210 90"
@@ -496,6 +522,7 @@
 }
 
 "point_command"
+    base = "Base"
 {
     type = "point"
     color = "210 210 210"
@@ -508,6 +535,7 @@
 }
 
 "point_viewcamera"
+    base = "Base"
 {
     type = "point"
     color = "90 220 240"
@@ -516,11 +544,10 @@
     {
         "targetname" { type = "string" label = "Name" default = "" }
     }
-    flags { "1" = "Start Disabled" }
-    inputs { "Enable" "Disable" "Toggle" }
 }
 
 "func_brush"
+    base = "Base"
 {
     type = "solid"
     color = "180 120 220"
@@ -529,11 +556,10 @@
         "targetname" { type = "string" label = "Name" default = "" }
         "parentname" { type = "target" label = "Parent" default = "" }
     }
-    flags { "1" = "Start Disabled" }
-    inputs { "Enable" "Disable" "Toggle" }
 }
 
 "func_breakable"
+    base = "Base"
 {
     type = "solid"
     color = "180 120 220"
@@ -544,12 +570,12 @@
         "health"      { type = "float"  label = "Health" default = "1.0" }
         "break_sound" { type = "sound"  label = "Break Sound (.mp3)" default = "sounds/glass_break.mp3" }
     }
-    flags { "1" = "Start Disabled" }
-    inputs { "Enable" "Disable" "Break" }
+    inputs { "Break" }
     outputs { "OnBreak" "OnDamaged" }
 }
 
 "func_button"
+    base = "Base"
 {
     type = "solid"
     color = "180 120 220"
@@ -559,12 +585,11 @@
         "parentname" { type = "target" label = "Parent" default = "" }
         "wait"       { type = "float"  label = "Delay Before Reset (s)" default = "0.0" }
     }
-    flags { "1" = "Start Disabled" }
-    inputs { "Enable" "Disable" }
     outputs { "OnPressed" }
 }
 
 "func_clip"
+    base = "Base"
 {
     type = "solid"
     color = "220 70 110"
@@ -575,6 +600,7 @@
 }
 
 "func_conveyor"
+    base = "Base"
 {
     type = "solid"
     color = "180 120 220"
@@ -587,6 +613,7 @@
 }
 
 "func_door"
+    base = "Base"
 {
     type = "solid"
     color = "180 120 220"
@@ -599,11 +626,12 @@
         "movedistance" { type = "float"  label = "Move Distance (m, 0=auto)" default = "0.0" }
     }
     flags { "1" = "Start Disabled" "2" = "Start Open" }
-    inputs { "Open" "Close" "Toggle" }
+    inputs { "Open" "Close" }
     outputs { "OnOpen" "OnClose" "OnFullyOpen" "OnFullyClosed" }
 }
 
 "func_door_rotating"
+    base = "Base"
 {
     type = "solid"
     color = "180 120 220"
@@ -616,11 +644,12 @@
         "distance"   { type = "float"  label = "Rotation Angle (deg)" default = "90.0" }
     }
     flags { "1" = "Start Disabled" "2" = "Reverse Dir" "4" = "X Axis" "8" = "Z Axis" }
-    inputs { "Open" "Close" "Toggle" }
+    inputs { "Open" "Close" }
     outputs { "OnClose" "OnFullyOpen" "OnFullyClosed" }
 }
 
 "func_friction"
+    base = "Base"
 {
     type = "solid"
     color = "180 120 220"
@@ -632,6 +661,7 @@
 }
 
 "func_glass"
+    base = "Base"
 {
     type = "solid"
     color = "120 210 255"
@@ -641,11 +671,10 @@
         "normal"        { type = "string" label = "Normal Map (.dds)" default = "water_normal.dds" }
         "refractamount" { type = "float"  label = "Refract Amount" default = "0.1" }
     }
-    flags { "1" = "Start Disabled" }
-    inputs { "Enable" "Disable" "Toggle" }
 }
 
 "func_illusionary"
+    base = "Base"
 {
     type = "solid"
     color = "180 120 220"
@@ -658,6 +687,7 @@
 
 
 "func_ladder"
+    base = "Base"
 {
     type = "solid"
     color = "210 170 70"
@@ -669,6 +699,7 @@
 }
 
 "func_monitor"
+    base = "Base"
 {
     type = "solid"
     color = "90 190 240"
@@ -680,10 +711,10 @@
         "effects"    { type = "choices" label = "Effect" default = "0" options { "0" = "Normal" "1" = "Grayscale" } }
     }
     flags { "1" = "Start Disabled" "2" = "Static (Render Once)" }
-    inputs { "Enable" "Disable" "Toggle" }
 }
 
 "func_movelinear"
+    base = "Base"
 {
     type = "solid"
     color = "180 120 220"
@@ -696,11 +727,12 @@
         "startposition" { type = "float"  label = "Start Position (0-1)" default = "0.0" }
         "movedir"       { type = "string" label = "Move Dir (P Y R)" default = "0 0 0" }
     }
-    inputs { "Open" "Close" "Toggle" }
+    inputs { "Open" "Close" }
     outputs { "OnFullyOpen" "OnFullyClosed" }
 }
 
 "func_pendulum"
+    base = "Base"
 {
     type = "solid"
     color = "180 120 220"
@@ -714,6 +746,7 @@
 }
 
 "func_plat"
+    base = "Base"
 {
     type = "solid"
     color = "180 120 220"
@@ -726,10 +759,11 @@
         "height"     { type = "float"  label = "Travel Height (m)" default = "0.0" }
     }
     flags { "1" = "Disable Touch Trigger" }
-    inputs { "Toggle" "GoUp" "GoDown" }
+    inputs { "GoUp" "GoDown" }
 }
 
 "func_precipitation"
+    base = "Base"
 {
     type = "solid"
     color = "110 160 240"
@@ -738,11 +772,10 @@
         "targetname" { type = "string"  label = "Name" default = "" }
         "preciptype" { type = "choices" label = "Precipitation Type" default = "0" options { "0" = "Rain" "1" = "Snow" } }
     }
-    flags { "1" = "Start Disabled" }
-    inputs { "Enable" "Disable" "Toggle" }
 }
 
 "func_rotating"
+    base = "Base"
 {
     type = "solid"
     color = "180 120 220"
@@ -753,11 +786,12 @@
         "fan_friction" { type = "float"  label = "Acceleration / Friction" default = "1.0" }
     }
     flags { "1" = "Start Disabled" "2" = "Reverse Dir" "4" = "X Axis" "8" = "Z Axis" }
-    inputs { "Start" "Stop" "Toggle" "Reverse" }
+    inputs { "Start" "Stop" "Reverse" }
     outputs { "OnStarted" "OnStopped" }
 }
 
 "func_video"
+    base = "Base"
 {
     type = "solid"
     color = "150 130 240"
@@ -767,11 +801,10 @@
         "video"      { type = "string" label = "Video File (.mpg)" default = "" }
         "loop"       { type = "bool"   label = "Loop Video" default = "1" }
     }
-    flags { "1" = "Start Disabled" }
-    inputs { "Enable" "Disable" "Toggle" }
 }
 
 "env_cubemap_box"
+    base = "Base"
 {
     type = "solid"
     color = "90 220 220"
@@ -782,6 +815,7 @@
 }
 
 "trigger_autosave"
+    base = "Base"
 {
     type = "solid"
     color = "240 160 50"
@@ -793,6 +827,7 @@
 }
 
 "trigger_chance"
+    base = "Base"
 {
     type = "solid"
     color = "240 160 50"
@@ -807,6 +842,7 @@
 }
 
 "trigger_dsp"
+    base = "Base"
 {
     type = "solid"
     color = "240 160 50"
@@ -818,6 +854,7 @@
 }
 
 "trigger_gravity"
+    base = "Base"
 {
     type = "solid"
     color = "240 160 50"
@@ -829,6 +866,7 @@
 }
 
 "trigger_hurt"
+    base = "Base"
 {
     type = "solid"
     color = "240 90 50"
@@ -838,12 +876,11 @@
         "damage"     { type = "float"  label = "Damage" default = "10.0" }
         "damagewait" { type = "float"  label = "Damage Interval (s)" default = "0.5" }
     }
-    flags { "1" = "Start Disabled" }
-    inputs { "Enable" "Disable" }
     outputs { "OnHurtPlayer" }
 }
 
 "trigger_look"
+    base = "Base"
 {
     type = "solid"
     color = "240 160 50"
@@ -860,6 +897,7 @@
 }
 
 "trigger_multiple"
+    base = "Base"
 {
     type = "solid"
     color = "240 160 50"
@@ -868,12 +906,11 @@
         "targetname" { type = "string" label = "Name" default = "" }
         "wait"       { type = "float"  label = "Delay Reset (s)" default = "0.0" }
     }
-    flags { "1" = "Start Disabled" }
-    inputs { "Enable" "Disable" }
     outputs { "OnTrigger" }
 }
 
 "trigger_once"
+    base = "Base"
 {
     type = "solid"
     color = "240 160 50"
@@ -881,12 +918,11 @@
     {
         "targetname" { type = "string" label = "Name" default = "" }
     }
-    flags { "1" = "Start Disabled" }
-    inputs { "Enable" "Disable" }
     outputs { "OnTrigger" }
 }
 
 "trigger_proximity"
+    base = "Base"
 {
     type = "solid"
     color = "240 160 50"
@@ -899,6 +935,7 @@
 }
 
 "trigger_push"
+    base = "Base"
 {
     type = "solid"
     color = "240 160 50"
@@ -908,11 +945,10 @@
         "speed"      { type = "float"  label = "Push Speed (m/s)" default = "12.5" }
         "movedir"    { type = "string" label = "Push Dir (P Y R)" default = "0 0 0" }
     }
-    flags { "1" = "Start Disabled" }
-    inputs { "Enable" "Disable" }
 }
 
 "trigger_still"
+    base = "Base"
 {
     type = "solid"
     color = "240 160 50"
@@ -925,6 +961,7 @@
 }
 
 "trigger_teleport"
+    base = "Base"
 {
     type = "solid"
     color = "240 160 50"
@@ -933,12 +970,11 @@
         "targetname" { type = "string" label = "Name" default = "" }
         "target"     { type = "target" label = "Destination" default = "" }
     }
-    flags { "1" = "Start Disabled" }
-    inputs { "Enable" "Disable" }
     outputs { "OnTeleport" }
 }
 
 "func_water"
+    base = "Base"
 {
     type = "solid"
     color = "80 160 255"
