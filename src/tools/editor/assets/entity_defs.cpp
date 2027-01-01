@@ -8,7 +8,6 @@
 
 namespace Editor
 {
-
     void EntityDefLibrary::LoadFromGameDir(const QString& gameDir)
     {
         m_defs.clear();
