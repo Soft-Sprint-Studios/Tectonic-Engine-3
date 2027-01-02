@@ -281,7 +281,12 @@ namespace Editor
         else if (m_drag == DragMode::DrawBlock)
         {
             glm::vec2 cur(SnapValue(planePt.x, grid), SnapValue(planePt.y, grid));
-            m_doc->SetPendingBox(PlaneToWorld(m_dragStartPlane, 0.0f), PlaneToWorld(cur, 2.0f));
+            int axis = NormalAxisIndex();
+            float seedLo = m_doc->GetLastBlockMin()[axis];
+            float seedT = m_doc->GetLastBlockSize()[axis];
+            if (seedT < grid)
+                seedT = grid;
+            m_doc->SetPendingBox(PlaneToWorld(m_dragStartPlane, seedLo), PlaneToWorld(cur, seedLo + seedT));
         }
         else if (m_drag == DragMode::MovePendingBox || m_drag == DragMode::MoveCordon || m_drag == DragMode::MoveSelectionDrag)
         {

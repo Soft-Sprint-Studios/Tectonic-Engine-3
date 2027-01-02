@@ -376,7 +376,7 @@ namespace Editor
                 }
             }
         }
-        else if (m_blockExtrudingHeight)
+        else if (m_blockExtrudingHeight && m_doc->HasPendingBox())
         {
             glm::vec3 ro, rd;
             ComputeRay(pos, ro, rd);

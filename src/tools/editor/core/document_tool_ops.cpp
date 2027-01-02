@@ -293,6 +293,8 @@ namespace Editor
         glm::vec3 bMax = glm::max(mins, maxs);
         if (glm::length(bMax - bMin) < 0.05f)
             return;
+        m_lastBlockSize = bMax - bMin;
+        m_lastBlockMin = bMin;
 
         uint32_t nextId = AllocateNextId();
         std::vector<MapFormat::MapSolid> created;

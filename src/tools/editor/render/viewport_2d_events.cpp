@@ -106,7 +106,12 @@ namespace Editor
             }
             m_drag = DragMode::DrawBlock;
             m_dragStartPlane = glm::vec2(SnapValue(planePt.x, grid), SnapValue(planePt.y, grid));
-            m_doc->SetPendingBox(PlaneToWorld(m_dragStartPlane, 0.0f), PlaneToWorld(m_dragStartPlane, 2.0f));
+            int axis = NormalAxisIndex();
+            float seedLo = m_doc->GetLastBlockMin()[axis];
+            float seedT = m_doc->GetLastBlockSize()[axis];
+            if (seedT < grid)
+                seedT = grid;
+            m_doc->SetPendingBox(PlaneToWorld(m_dragStartPlane, seedLo), PlaneToWorld(m_dragStartPlane, seedLo + seedT));
             return;
         }
 

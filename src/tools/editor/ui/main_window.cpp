@@ -499,7 +499,6 @@ namespace Editor
             {
                 m_doc->ClearPendingBox();
                 m_doc->CommitNewPrimitive(bMin, bMax);
-                m_doc->SetActiveTool(EditorTool::Select);
             }
         }
         else if (m_doc->GetActiveTool() == EditorTool::Clip && m_doc->HasClipLine())

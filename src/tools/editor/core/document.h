@@ -314,6 +314,14 @@ namespace Editor
         }
         void SetPendingBox(const glm::vec3& mins, const glm::vec3& maxs);
         void ClearPendingBox();
+        glm::vec3 GetLastBlockSize() const
+        {
+            return m_lastBlockSize;
+        }
+        glm::vec3 GetLastBlockMin() const
+        {
+            return m_lastBlockMin;
+        }
         void SetPrimitivePreview(std::vector<MapFormat::MapSolid> solids);
         void ClearPrimitivePreview();
         bool HasPrimitivePreview() const
@@ -570,6 +578,8 @@ namespace Editor
         bool m_hasPendingBox = false;
         glm::vec3 m_pendingMin{-1.0f, 0.0f, -1.0f};
         glm::vec3 m_pendingMax{1.0f, 2.0f, 1.0f};
+        glm::vec3 m_lastBlockSize{1.0f, 2.0f, 1.0f};
+        glm::vec3 m_lastBlockMin{0.0f, 0.0f, 0.0f};
         std::vector<MapFormat::MapSolid> m_primitivePreviewSolids;
 
         bool m_hasClipLine = false;
